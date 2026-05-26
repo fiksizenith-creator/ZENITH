@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutaradja Vista — Warisan Budaya Aceh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                        playfair: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        sand: { DEFAULT: '#F4E1C1', light: '#FFF7EA' },
+                        teal: { DEFAULT: '#006D6F', dark: '#005557', light: '#2A9D8F' },
+                        cream: '#FFF7EA',
+                        charcoal: '#2B2B2B',
+                        sgray: '#6B6B6B',
+                        gold: { DEFAULT: '#D4A373', dark: '#B8874F', light: '#E8C9A0' },
+                        emerald: { soft: '#2A9D8F' },
+                        beige: '#E8D7B9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #F4E1C1; overflow-x: hidden; color: #2B2B2B; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+        .sr-only:focus { position: fixed; top: 8px; left: 8px; z-index: 10000; width: auto; height: auto; padding: 12px 24px; margin: 0; clip: auto; background: #D4A373; color: white; border-radius: 8px; font-weight: 600; outline: none; }
+        @media (max-width: 767px) { nav a { min-height: 44px; display: flex; align-items: center; } .quiz-option { min-height: 48px; } .lang-btn { min-width: 44px; min-height: 36px; } }
+        
+        section[id] { scroll-margin-top: 80px; }
+
+        #loader { position: fixed; inset: 0; z-index: 9999; background: #006D6F; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 0.8s, visibility 0.8s; }
+        #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-spinner { width: 48px; height: 48px; border: 3px solid rgba(255,255,255,0.15); border-top-color: #D4A373; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-left { opacity: 0; transform: translateX(-60px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-left.visible { opacity: 1; transform: translateX(0); }
+        .reveal-right { opacity: 0; transform: translateX(60px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-right.visible { opacity: 1; transform: translateX(0); }
+        
+        .particle { position: absolute; border-radius: 50%; pointer-events: none; animation: float-particle linear infinite; will-change: transform, opacity; }
+        @keyframes float-particle { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; } }
+        
+        .geo-pattern { position: absolute; border: 1px solid rgba(212,163,115,0.2); animation: rotate-slow 20s linear infinite; will-change: transform; }
+        @keyframes rotate-slow { to { transform: rotate(360deg); } }
+        @keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .float-anim { animation: float-y 3s ease-in-out infinite; }
+        
+        .gradient-text { background: linear-gradient(135deg, #D4A373, #F5DCA8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .pulse-ring { animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse-ring { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.1); } }
+        
+        .timeline-line { position: relative; }
+        .timeline-line::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #E8D7B9; transform: translateX(-50%); }
+        .timeline-dot { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #006D6F; background: #FFF7EA; position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; transition: all 0.3s; }
+        .timeline-dot:hover { background: #006D6F; transform: translateX(-50%) scale(1.3); }
+        
+        .lang-btn { transition: all 0.3s; cursor: pointer; }
+        .lang-btn.active { background: #006D6F; color: white; }
+        
+        .quiz-option { transition: all 0.3s; cursor: pointer; border: 2px solid #E8D7B9; background: #FFF7EA; }
+        .quiz-option:hover { border-color: #2A9D8F; background: #E8F5F3; }
+        .quiz-option.correct { border-color: #2A9D8F; background: #E8F5F3; }
+        .quiz-option.wrong { border-color: #DC2626; background: #FEF2F2; }
+        .quiz-option.selected { pointer-events: none; }
+        
+        .nav-blur { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: rgba(0,109,111,0.92); }
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F4E1C1; }
+        ::-webkit-scrollbar-thumb { background: #D4A373; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #B8874F; }
+        
+        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #006D6F; color: white; padding: 12px 24px; border-radius: 12px; font-size: 14px; z-index: 9998; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(0,109,111,0.3); }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        
+        .fact-card { perspective: 1000px; cursor: pointer; }
+        .fact-card-inner { transition: transform 0.6s; transform-style: preserve-3d; position: relative; width: 100%; height: 100%; will-change: transform; }
+        .fact-card.flipped .fact-card-inner { transform: rotateY(180deg); }
+        .fact-card:focus { outline: 2px solid #2A9D8F; outline-offset: 4px; border-radius: 16px; }
+        .fact-card-front, .fact-card-back { backface-visibility: hidden; position: absolute; inset: 0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .fact-card-back { transform: rotateY(180deg); }
+        
+        .btn-glow { box-shadow: 0 4px 20px rgba(212,163,115,0.35); transition: all 0.3s; }
+        .btn-glow:hover { box-shadow: 0 6px 30px rgba(212,163,115,0.5); transform: scale(1.05); }
+        
+        .img-hover { overflow: hidden; }
+        .img-hover img { transition: transform 0.7s ease-out; }
+        .img-hover:hover img { transform: scale(1.08); }
+        
+        .ornament-line { display: flex; align-items: center; gap: 12px; }
+        .ornament-line::before, .ornament-line::after { content: ''; flex: 1; height: 1px; background: #E8D7B9; }
+        
+        .img-shine { position: relative; overflow: hidden; }
+        .img-shine::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(to bottom right, rgba(255,255,255,0) 40%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 60%); transform: rotate(30deg); animation: shine 4s ease-in-out infinite; pointer-events: none; }
+        @keyframes shine { 0%, 100% { transform: rotate(30deg) translateX(-100%); } 50% { transform: rotate(30deg) translateX(100%); } }
+        
+        .luxury-text { background: linear-gradient(90deg, #D4A373 0%, #F5DCA8 20%, #FFFFFF 35%, #F5DCA8 50%, #D4A373 65%, #B8874F 80%, #D4A373 100%); background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: luxury-shimmer 3s ease-in-out infinite; }
+        @keyframes luxury-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: -100% 50%; } }
+        
+        .sparkle-container { position: relative; display: inline-block; }
+        .sparkle { position: absolute; width: 6px; height: 6px; background: #FFD700; border-radius: 50%; animation: sparkle-blink ease-in-out infinite; box-shadow: 0 0 6px 2px rgba(255,215,0,0.6); }
+        .sparkle::before, .sparkle::after { content: ''; position: absolute; background: #FFD700; border-radius: 2px; box-shadow: 0 0 4px rgba(255,215,0,0.5); }
+        .sparkle::before { width: 2px; height: 14px; top: -4px; left: 2px; }
+        .sparkle::after { width: 14px; height: 2px; top: 2px; left: -4px; }
+        
+        .sparkle-1 { top: -2px; right: -8px; animation-duration: 1.5s; animation-delay: 0s; --sp-scale: 1; }
+        .sparkle-2 { top: 50%; right: -14px; animation-duration: 2s; animation-delay: 0.5s; --sp-scale: 0.6; }
+        .sparkle-3 { bottom: -2px; right: -6px; animation-duration: 1.8s; animation-delay: 1s; --sp-scale: 0.5; }
+        .sparkle-4 { top: -4px; left: -10px; animation-duration: 2.2s; animation-delay: 0.3s; --sp-scale: 0.7; }
+        .sparkle-5 { bottom: 0; left: -12px; animation-duration: 1.6s; animation-delay: 0.8s; --sp-scale: 0.4; }
+        
+        @keyframes sparkle-blink { 
+            0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); } 
+            25% { opacity: 1; transform: scale(var(--sp-scale, 1)) rotate(90deg); } 
+            50% { opacity: 0.3; transform: scale(calc(var(--sp-scale, 1) * 0.8)) rotate(180deg); } 
+            75% { opacity: 1; transform: scale(calc(var(--sp-scale, 1) * 1.1)) rotate(270deg); } 
+        }
+        
+        .luxury-text-footer { background: linear-gradient(90deg, #D4A373 0%, #F5DCA8 20%, #FFFFFF 35%, #F5DCA8 50%, #D4A373 65%, #B8874F 80%, #D4A373 100%); background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: luxury-shimmer 3s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(212,163,115,0.4)); }
+        .footer-sparkle .sparkle { background: #FFD700; box-shadow: 0 0 6px 2px rgba(255,215,0,0.5); }
+        .footer-sparkle .sparkle::before, .footer-sparkle .sparkle::after { background: #FFD700; box-shadow: 0 0 4px rgba(255,215,0,0.4); }
+        
+        .footer-tagline { background: linear-gradient(90deg, #D4A373 0%, #F5DCA8 25%, #FFFFFF 50%, #F5DCA8 75%, #D4A373 100%); background-size: 200% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: tagline-shimmer 4s ease-in-out infinite; }
+        .footer-sparkle .sparkle { background: #FFD700; box-shadow: 0 0 6px 2px rgba(255,215,0,0.5); }
+        .footer-sparkle .sparkle::before, .footer-sparkle .sparkle::after { background: #FFD700; box-shadow: 0 0 4px rgba(255,215,0,0.4); }
+        
+        .footer-tagline { background: linear-gradient(90deg, #D4A373 0%, #F5DCA8 25%, #FFFFFF 50%, #F5DCA8 75%, #D4A373 100%); background-size: 200% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: tagline-shimmer 4s ease-in-out infinite; }
+        @keyframes tagline-shimmer { 0% { background-position: 200% 50%; } 100% { background-position: -200% 50%; } }
+        
+        .section-timeline-divider { display: flex; align-items: center; gap: 16px; margin: 48px 0 40px; }
+        .section-timeline-divider::before, .section-timeline-divider::after { content: ''; flex: 1; height: 1px; background: #E8D7B9; }
+        
+        @media (max-width: 767px) { .timeline-line::before { left: 20px; } .timeline-dot { left: 20px; } }
+    </style>
+</head>
+<body>
+
+<a href="#hero" class="sr-only" data-id="Langsung ke konten" data-en="Skip to content">Langsung ke konten</a>
+
+<div id="loader">
+    <div class="loader-spinner mb-4"></div>
+    <p class="text-white/60 text-sm" data-id="Memuat warisan budaya..." data-en="Loading cultural heritage...">Memuat warisan budaya...</p>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- Navigation -->
+<nav class="fixed top-0 left-0 right-0 z-50 nav-blur border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <a href="#hero" class="flex items-center gap-3 group">
+            <img src="https://z-cdn-media.chatglm.cn/files/5cd9778f-2edf-47be-af0d-e4293e446e0b.png?auth_key=1879725052-26e660e9bc9c4433860b0b2ef580c52a-0-116a7890f59df868786cd78db6447842" alt="Logo" class="h-12 w-auto rounded-lg group-hover:scale-105 transition-transform">
+            <div class="sparkle-container">
+                <span class="font-playfair font-bold text-xl luxury-text">Kutaradja Vista</span>
+                <div class="sparkle sparkle-1"></div>
+                <div class="sparkle sparkle-2"></div>
+                <div class="sparkle sparkle-3"></div>
+                <div class="sparkle sparkle-4"></div>
+                <div class="sparkle sparkle-5"></div>
+            </div>
+        </a>
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#masjid" class="text-sm text-white/70 hover:text-gold transition-colors" data-id="Masjid Raya" data-en="Grand Mosque">Masjid Raya</a>
+            <a href="#rumoh" class="text-sm text-white/70 hover:text-gold transition-colors" data-id="Rumoh Aceh" data-en="Aceh House">Rumoh Aceh</a>
+            <a href="#tugu" class="text-sm text-white/70 hover:text-gold transition-colors" data-id="Tugu Simpang 5" data-en="Simpang 5 Monument">Tugu Simpang 5</a>
+            <a href="#kuis" class="text-sm text-white/70 hover:text-gold transition-colors" data-id="Kuis" data-en="Quiz">Kuis</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex bg-white/10 rounded-lg p-1 border border-white/10">
+                <button onclick="setLang('id')" class="lang-btn text-xs px-3 py-1.5 rounded-md font-medium text-white/70 active" id="btn-id">ID</button>
+                <button onclick="setLang('en')" class="lang-btn text-xs px-3 py-1.5 rounded-md font-medium text-white/70" id="btn-en">EN</button>
+            </div>
+            <button onclick="toggleMobileMenu()" class="md:hidden p-2 hover:bg-white/10 rounded-lg transition-colors" aria-label="Toggle Menu">
+                <i data-lucide="menu" class="w-5 h-5 text-white"></i>
+            </button>
+        </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden bg-teal/95 backdrop-blur-lg border-t border-white/10 px-6 py-4">
+        <a href="#masjid" onclick="toggleMobileMenu()" class="block py-3 text-white/80 hover:text-gold transition-colors" data-id="Masjid Raya" data-en="Grand Mosque">Masjid Raya</a>
+        <a href="#rumoh" onclick="toggleMobileMenu()" class="block py-3 text-white/80 hover:text-gold transition-colors" data-id="Rumoh Aceh" data-en="Aceh House">Rumoh Aceh</a>
+        <a href="#tugu" onclick="toggleMobileMenu()" class="block py-3 text-white/80 hover:text-gold transition-colors" data-id="Tugu Simpang 5" data-en="Simpang 5 Monument">Tugu Simpang 5</a>
+        <a href="#kuis" onclick="toggleMobileMenu()" class="block py-3 text-white/80 hover:text-gold transition-colors" data-id="Kuis" data-en="Quiz">Kuis</a>
+    </div>
+</nav>
+
+<!-- ==================== HERO ==================== -->
+<section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden" style="background: linear-gradient(135deg, #006D6F 0%, #004D4F 40%, #2A9D8F 70%, #006D6F 100%);">
+    <div id="particles" class="absolute inset-0 pointer-events-none"></div>
+    <div class="geo-pattern w-64 h-64 rounded-full" style="top:10%;left:5%;animation-duration:25s;"></div>
+    <div class="geo-pattern w-48 h-48 rounded-full" style="top:60%;right:10%;animation-duration:30s;animation-direction:reverse;"></div>
+    <div class="geo-pattern w-32 h-32 rounded-full" style="bottom:20%;left:20%;animation-duration:20s;"></div>
+    <div class="absolute bottom-0 left-0 right-0">
+        <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 120L48 110C96 100 192 80 288 70C384 60 480 60 576 65C672 70 768 80 864 85C960 90 1056 90 1152 82.5C1248 75 1344 60 1392 52.5L1440 45V120H1392C1344 120 1248 120 1152 120C1056 120 960 120 864 120C768 120 672 120 576 120C480 120 384 120 288 120C192 120 96 120 48 120H0Z" fill="#F4E1C1"/>
+        </svg>
+    </div>
+    <div class="relative z-10 text-center px-6 max-w-5xl mx-auto pt-24 pb-12">
+        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-8 border border-white/10">
+            <span class="w-2 h-2 rounded-full bg-gold pulse-ring"></span>
+            <span class="text-white/70 text-sm" data-id="Jelajahi Warisan Budaya Aceh" data-en="Explore Aceh's Cultural Heritage">Jelajahi Warisan Budaya Aceh</span>
+        </div>
+        <h1 class="font-playfair text-5xl md:text-7xl lg:text-8xl font-bold text-white mb-6 leading-tight">
+            Kutaradja<br><span class="gradient-text">Vista</span>
+        </h1>
+        <p class="text-white/60 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed" data-id="Temukan keindahan dan sejarah tiga ikon bersejarah Aceh — Masjid Raya Baiturrahman, Rumoh Aceh, dan Tugu Simpang Lima." data-en="Discover the beauty and history of three iconic Acehnese landmarks — Masjid Raya Baiturrahman, Rumoh Aceh, and Tugu Simpang Lima.">
+            Temukan keindahan dan sejarah tiga ikon bersejarah Aceh — Masjid Raya Baiturrahman, Rumoh Aceh, dan Tugu Simpang Lima.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="#masjid" class="btn-glow inline-flex items-center gap-2 bg-gold text-white px-8 py-4 rounded-full font-medium">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+                <span data-id="Mulai Jelajahi" data-en="Start Exploring">Mulai Jelajahi</span>
+            </a>
+            <a href="#kuis" class="inline-flex items-center gap-2 bg-white/10 text-white px-8 py-4 rounded-full font-medium hover:bg-white/20 transition-colors border border-white/20">
+                <i data-lucide="brain" class="w-5 h-5"></i>
+                <span data-id="Uji Pengetahuanmu" data-en="Test Your Knowledge">Uji Pengetahuanmu</span>
+            </a>
+        </div>
+        
+        <!-- Apa itu Kutaradja Vista? -->
+        <div class="mt-16 max-w-3xl mx-auto text-left bg-white/5 backdrop-blur-md rounded-2xl p-6 md:p-8 border border-white/10 reveal">
+            <h3 class="font-playfair text-xl md:text-2xl font-semibold text-white mb-5 text-center flex items-center justify-center gap-3">
+                <i data-lucide="lightbulb" class="w-6 h-6 text-gold"></i>
+                <span data-id="Apa itu Kutaradja Vista?" data-en="What is Kutaradja Vista?">Apa itu Kutaradja Vista?</span>
+            </h3>
+            <p class="text-white/60 text-sm md:text-base leading-relaxed mb-4" data-id="Aceh memiliki berbagai bangunan bersejarah yang menjadi simbol identitas masyarakat, seperti Tugu Simpang Lima, Rumah Aceh Krong Bade, dan Masjid Raya Baiturrahman. Kutaradja Vista merupakan inovasi produk kreatif berbasis budaya yang mengadaptasi konsep booknook, yaitu diorama miniatur tiga dimensi yang awalnya berkembang sebagai bentuk ekspresi literasi visual dalam ruang rak buku. Kutaradja Vista menjadikan booknook sebagai media edukasi budaya dengan menghadirkan ikon sejarah Aceh, seperti Tugu Simpang Lima, Masjid Raya Baiturrahman, dan Rumoh Aceh Krong Bade, dalam bentuk miniatur realistis. Inovasi utama terletak pada integrasi teknologi QR Code yang menghubungkan setiap elemen visual dengan narasi fiksi historis berbasis perspektif (vista), sehingga menciptakan pengalaman literasi yang interaktif dan reflektif." data-en="Aceh has various historic buildings that are symbols of community identity, such as Tugu Simpang Lima, Rumah Aceh Krong Bade, and Masjid Raya Baiturrahman. Kutaradja Vista is a culture-based creative product innovation that adapts the booknook concept, which is a three-dimensional miniature diorama originally developed as a form of visual literacy expression in bookshelves. Kutaradja Vista uses booknooks as a cultural educational medium by presenting Aceh's historical icons, such as Tugu Simpang Lima, Masjid Raya Baiturrahman, and Rumoh Aceh Krong Bade, in realistic miniature forms. The main innovation lies in the integration of QR Code technology that connects each visual element with perspective-based historical fiction narratives (vista), thus creating an interactive and reflective literacy experience.">Aceh memiliki berbagai bangunan bersejarah yang menjadi simbol identitas masyarakat, seperti Tugu Simpang Lima, Rumah Aceh Krong Bade, dan Masjid Raya Baiturrahman. Kutaradja Vista merupakan inovasi produk kreatif berbasis budaya yang mengadaptasi konsep booknook, yaitu diorama miniatur tiga dimensi yang awalnya berkembang sebagai bentuk ekspresi literasi visual dalam ruang rak buku. Kutaradja Vista menjadikan booknook sebagai media edukasi budaya dengan menghadirkan ikon sejarah Aceh, seperti Tugu Simpang Lima, Masjid Raya Baiturrahman, dan Rumoh Aceh Krong Bade, dalam bentuk miniatur realistis. Inovasi utama terletak pada integrasi teknologi QR Code yang menghubungkan setiap elemen visual dengan narasi fiksi historis berbasis perspektif (vista), sehingga menciptakan pengalaman literasi yang interaktif dan reflektif.</p>
+            <p class="text-white/60 text-sm md:text-base leading-relaxed mb-4" data-id="Booknook adalah diorama miniatur yang ditempatkan di antara buku-buku di rak, menciptakan ilusi lorong fantasi atau pemandangan kota kecil. Tren ini dipopulerkan oleh seniman Jepang, Monde, sekitar tahun 2018 dan meledak di internet karena keunikan desain tematiknya. Booknook dapat menjadi media edukasi visual yang menarik, memperkenalkan sejarah dan budaya Aceh dalam bentuk yang lebih interaktif. Dengan memanfaatkan prinsip Ekonomi Kreatif, karya ini memiliki potensi untuk dikembangkan sebagai produk bernilai ekonomi, mendukung visi FIKSI 2026 dalam mencetak wirausahawan muda yang berjiwa sociopreneur." data-en="A booknook is a miniature diorama placed between books on a shelf, creating an illusion of a fantasy corridor or a small cityscape. This trend was popularized by Japanese artist Monde around 2018 and exploded on the internet due to its unique thematic design. Booknooks can be an engaging visual educational medium, introducing Aceh's history and culture in a more interactive way. By utilizing Creative Economy principles, this work has the potential to be developed as an economically valuable product, supporting the FIKSI 2026 vision in creating young entrepreneurs with a sociopreneur spirit.">Booknook adalah diorama miniatur yang ditempatkan di antara buku-buku di rak, menciptakan ilusi lorong fantasi atau pemandangan kota kecil. Tren ini dipopulerkan oleh seniman Jepang, Monde, sekitar tahun 2018 dan meledak di internet karena keunikan desain tematiknya. Booknook dapat menjadi media edukasi visual yang menarik, memperkenalkan sejarah dan budaya Aceh dalam bentuk yang lebih interaktif. Dengan memanfaatkan prinsip Ekonomi Kreatif, karya ini memiliki potensi untuk dikembangkan sebagai produk bernilai ekonomi, mendukung visi FIKSI 2026 dalam mencetak wirausahawan muda yang berjiwa sociopreneur.</p>
+            <p class="text-white/60 text-sm md:text-base leading-relaxed mb-6" data-id="Produk ini bertujuan meningkatkan apresiasi generasi muda terhadap sejarah lokal melalui pendekatan yang estetis, digital, dan kontekstual. Dengan menggabungkan seni visual, storytelling, dan teknologi, Kutaradja Vista memiliki potensi sebagai media edukatif sekaligus produk kreatif bernilai ekonomi yang mendukung pelestarian budaya secara berkelanjutan." data-en="This product aims to increase the younger generation's appreciation of local history through an aesthetic, digital, and contextual approach. By combining visual arts, storytelling, and technology, Kutaradja Vista has the potential as an educational medium as well as a creative product with economic value that supports sustainable cultural preservation.">Produk ini bertujuan meningkatkan apresiasi generasi muda terhadap sejarah lokal melalui pendekatan yang estetis, digital, dan kontekstual. Dengan menggabungkan seni visual, storytelling, dan teknologi, Kutaradja Vista memiliki potensi sebagai media edukatif sekaligus produk kreatif bernilai ekonomi yang mendukung pelestarian budaya secara berkelanjutan.</p>
+            <blockquote class="border-l-2 border-gold pl-4 italic text-gold text-sm md:text-base" data-id=""Kami tidak hanya membuat produk, kami menciptakan pengalaman budaya yang bisa dilihat, dibaca, dirasakan."" data-en=""We don't just make products, we create cultural experiences that can be seen, read, and felt."">"Kami tidak hanya membuat produk, kami menciptakan pengalaman budaya yang bisa dilihat, dibaca, dirasakan."</blockquote>
+        </div>
+
+        <!-- ==================== NARASI BANDA ACEH ==================== -->
+        <div class="mt-8 max-w-3xl mx-auto text-left bg-white/5 backdrop-blur-md rounded-2xl p-6 md:p-8 border border-white/10 reveal">
+            <h3 class="font-playfair text-xl md:text-2xl font-semibold text-white mb-5 text-center flex items-center justify-center gap-3">
+                <i data-lucide="map-pin" class="w-6 h-6 text-gold"></i>
+                <span data-id="Mengenal Banda Aceh" data-en="Discover Banda Aceh">Mengenal Banda Aceh</span>
+            </h3>
+            <p class="text-white/60 text-sm md:text-base leading-relaxed mb-4" data-id="Banda Aceh, yang dahulu dikenal dengan nama Kutaraja, merupakan salah satu kota Islam tertua di Asia Tenggara yang didirikan oleh Sultan Ali Mughayat Syah pada tahun 1205 Masehi. Nama Kutaraja sendiri merujuk pada perannya sebagai pusat pemerintahan atau istana para raja, di mana kota ini berkembang pesat menjadi ibu kota Kesultanan Aceh Darussalam dan mencapai puncak kejayaannya pada abad ke-17 di bawah kepemimpinan Sultan Iskandar Muda. Sebagai kota yang kaya akan nilai historis, perjalanan panjang kota ini dari masa kesultanan, era kolonial, hingga pergantian nama resmi menjadi Banda Aceh pada tahun 1962 dan keberhasilannya bangkit dari tsunami 2004, semuanya terekam jelas lewat arsitektur yang berdiri di dalamnya." data-en="Banda Aceh, formerly known as Kutaraja, is one of the oldest Islamic cities in Southeast Asia, founded by Sultan Ali Mughayat Syah in 1205 AD. The name Kutaraja itself refers to its role as the center of government or palace of kings, where the city flourished as the capital of the Aceh Darussalam Sultanate and reached its golden peak in the 17th century under the leadership of Sultan Iskandar Muda. As a city rich in historical value, the long journey of this city from the sultanate era, the colonial period, to the official name change to Banda Aceh in 1962 and its remarkable rise from the 2004 tsunami, is all clearly recorded through the architecture that stands within it.">Banda Aceh, yang dahulu dikenal dengan nama Kutaraja, merupakan salah satu kota Islam tertua di Asia Tenggara yang didirikan oleh Sultan Ali Mughayat Syah pada tahun 1205 Masehi. Nama Kutaraja sendiri merujuk pada perannya sebagai pusat pemerintahan atau istana para raja, di mana kota ini berkembang pesat menjadi ibu kota Kesultanan Aceh Darussalam dan mencapai puncak kejayaannya pada abad ke-17 di bawah kepemimpinan Sultan Iskandar Muda. Sebagai kota yang kaya akan nilai historis, perjalanan panjang kota ini dari masa kesultanan, era kolonial, hingga pergantian nama resmi menjadi Banda Aceh pada tahun 1962 dan keberhasilannya bangkit dari tsunami 2004, semuanya terekam jelas lewat arsitektur yang berdiri di dalamnya.</p>
+            <p class="text-white/60 text-sm md:text-base leading-relaxed mb-5" data-id="Hubungan erat antara sejarah dan identitas kota ini tercermin dari bangunan-bangunannya yang ikonik. Selain itu, di Banda Aceh memiliki beberapa bangunan yang terkenal seperti Masjid Raya Baiturrahman yang menjadi simbol spiritual sekaligus benteng pertahanan rakyat saat melawan kolonial Belanda, Rumoh Krong Bade yang merepresentasikan kearifan lokal masyarakat Aceh dalam membangun rumah panggung tahan gempa, dan Tugu Simpang Lima di pusat kota yang melambangkan semangat modernitas serta ketangguhan masyarakatnya untuk terus bergerak maju menyongsong masa depan." data-en="The close relationship between history and the identity of this city is reflected in its iconic buildings. Additionally, Banda Aceh has several famous buildings such as Masjid Raya Baiturrahman which serves as a spiritual symbol and a fortress of the people's resistance against Dutch colonial forces, Rumoh Krong Bade which represents the local wisdom of the Acehnese in building earthquake-resistant stilt houses, and Tugu Simpang Lima in the city center which symbolizes the spirit of modernity and the resilience of its people to keep moving forward towards the future.">Hubungan erat antara sejarah dan identitas kota ini tercermin dari bangunan-bangunannya yang ikonik. Selain itu, di Banda Aceh memiliki beberapa bangunan yang terkenal seperti Masjid Raya Baiturrahman yang menjadi simbol spiritual sekaligus benteng pertahanan rakyat saat melawan kolonial Belanda, Rumoh Krong Bade yang merepresentasikan kearifan lokal masyarakat Aceh dalam membangun rumah panggung tahan gempa, dan Tugu Simpang Lima di pusat kota yang melambangkan semangat modernitas serta ketangguhan masyarakatnya untuk terus bergerak maju menyongsong masa depan.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <div class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-2 border border-white/10">
+                    <i data-lucide="moon" class="w-4 h-4 text-gold"></i>
+                    <span class="text-white/70 text-xs" data-id="Masjid Raya Baiturrahman" data-en="Masjid Raya Baiturrahman">Masjid Raya Baiturrahman</span>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-2 border border-white/10">
+                    <i data-lucide="home" class="w-4 h-4 text-gold"></i>
+                    <span class="text-white/70 text-xs" data-id="Rumoh Krong Bade" data-en="Rumoh Krong Bade">Rumoh Krong Bade</span>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-2 border border-white/10">
+                    <i data-lucide="landmark" class="w-4 h-4 text-gold"></i>
+                    <span class="text-white/70 text-xs" data-id="Tugu Simpang Lima" data-en="Tugu Simpang Lima">Tugu Simpang Lima</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 float-anim">
+            <i data-lucide="chevrons-down" class="w-6 h-6 text-white/40 mx-auto"></i>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== MASJID RAYA BAITURRAHMAN ==================== -->
+<section id="masjid" class="py-24 md:py-32 px-6" style="background: #F4E1C1;">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <div class="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-6" style="background: #E8F5F3;">
+                <i data-lucide="moon" class="w-4 h-4" style="color: #006D6F;"></i>
+                <span class="text-xs font-medium" style="color: #006D6F;" data-id="Bangunan Keagamaan" data-en="Religious Building">Bangunan Keagamaan</span>
+            </div>
+            <h2 class="font-playfair text-3xl md:text-5xl lg:text-6xl font-bold mb-6" style="color: #2B2B2B;" data-id="Masjid Raya Baiturrahman" data-en="Masjid Raya Baiturrahman">Masjid Raya Baiturrahman</h2>
+            <div class="ornament-line max-w-xs mx-auto mb-6">
+                <i data-lucide="star" class="w-4 h-4" style="color: #D4A373;"></i>
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-start gap-12 lg:gap-16">
+            <div class="reveal-left w-full lg:w-5/12">
+                <div class="img-hover img-shine rounded-3xl overflow-hidden border-2 shadow-xl" style="border-color: #E8D7B9;">
+                    <img src="https://z-cdn-media.chatglm.cn/files/67036e1b-ecc3-4fa7-a0a0-c8f6fdd16659.jpeg?auth_key=1879720437-16df2aaa973c4ae4aea350e94aceba27-0-3e2caa302f8a33e9817d9591a5b49ad1" alt="Masjid Raya Baiturrahman" class="w-full h-auto block">
+                </div>
+                <p class="text-center text-xs mt-3 italic" style="color: #6B6B6B;" data-id="Masjid Raya Baiturrahman — simbol kejayaan Kesultanan Aceh" data-en="Masjid Raya Baiturrahman — symbol of the Aceh Sultanate's glory">Masjid Raya Baiturrahman — simbol kejayaan Kesultanan Aceh</p>
+            </div>
+            <div class="reveal-right w-full lg:w-7/12">
+                <p class="text-lg leading-relaxed mb-6" style="color: #6B6B6B;" data-id="Masjid Raya Baiturrahman merupakan masjid tertua di Kota Banda Aceh dan menjadi salah satu peninggalan dari Kesultanan Aceh yang menyimpan banyak nilai sejarah dan budaya. Masjid ini telah melalui banyak peristiwa penting, mulai dari tragedi pembakaran oleh kolonial Belanda pada tahun 1873, bencana gempa tsunami tahun 2004, hingga renovasi besar yang selesai dikerjakan pada tahun 2017. Masjid ini juga ditetapkan sebagai kawasan wisata sejarah dan budaya berdasarkan Qanun Kota Banda Aceh Nomor 2 Tahun 2018." data-en="Masjid Raya Baiturrahman is the oldest mosque in Banda Aceh City and is one of the relics of the Aceh Sultanate that holds many historical and cultural values. This mosque has been through many important events, from the tragic burning by Dutch colonial forces in 1873, the 2004 earthquake and tsunami disaster, to major renovations completed in 2017. The mosque is also designated as a historical and cultural tourism area based on Qanun of Banda Aceh City Number 2 of 2018.">Masjid Raya Baiturrahman merupakan masjid tertua di Kota Banda Aceh dan menjadi salah satu peninggalan dari Kesultanan Aceh yang menyimpan banyak nilai sejarah dan budaya. Masjid ini telah melalui banyak peristiwa penting, mulai dari tragedi pembakaran oleh kolonial Belanda pada tahun 1873, bencana gempa tsunami tahun 2004, hingga renovasi besar yang selesai dikerjakan pada tahun 2017. Masjid ini juga ditetapkan sebagai kawasan wisata sejarah dan budaya berdasarkan Qanun Kota Banda Aceh Nomor 2 Tahun 2018.</p>
+
+                <p class="text-lg leading-relaxed mb-8" style="color: #6B6B6B;" data-id="Masjid Raya Baiturrahman masih mempertahankan berbagai kegiatan keagamaan seperti halaqah masjid (ceramah sesudah salat Magrib dan Subuh), pengajian dayah mayang setiap hari Rabu, majelis taklim khusus perempuan, serta kegiatan pengajaran nilai-nilai Islami untuk anak-anak. Pengunjung dapat memperoleh wawasan sejarah melalui Perpustakaan Baiturrahman yang menyediakan banyak buku tentang sejarah masjid ini. Nilai budaya tercermin dari aturan berpakaian sopan dan syar'i — perempuan wajib mengenakan kerudung, laki-laki dilarang memakai celana pendek, dan bagi pengunjung non-Muslim disediakan jubah khusus. Keindahan ornamen masjid, mulai dari kubah, dinding, lantai, hingga payung yang menyerupai Masjid Nabawi di Madinah, senantiasa memikat pengunjung. Riset menunjukkan bahwa 82,70% pengunjung menyatakan Masjid Raya Baiturrahman sudah berperan baik sebagai wisata sejarah dan budaya di Kota Banda Aceh." data-en="Masjid Raya Baiturrahman still maintains various religious activities such as mosque halaqah (lectures after Maghrib and Subuh prayers), Dayah Mayang recitation every Wednesday, special majelis taklim for women, and Islamic values teaching for children. Visitors can gain historical insights through the Baiturrahman Library which provides many books about the mosque's history. Cultural values are reflected in the modest and syar'i dress code — women are required to wear headscarves, men are not allowed to wear shorts, and special robes are provided for non-Muslim visitors. The beauty of the mosque's ornaments, from the domes, walls, floors, to the umbrellas resembling the Prophet's Mosque in Madinah, never fails to captivate visitors. Research shows that 82.70% of visitors stated that Masjid Raya Baiturrahman has played a good role as historical and cultural tourism in Banda Aceh City.">Masjid Raya Baiturrahman masih mempertahankan berbagai kegiatan keagamaan seperti halaqah masjid (ceramah sesudah salat Magrib dan Subuh), pengajian dayah mayang setiap hari Rabu, majelis taklim khusus perempuan, serta kegiatan pengajaran nilai-nilai Islami untuk anak-anak. Pengunjung dapat memperoleh wawasan sejarah melalui Perpustakaan Baiturrahman yang menyediakan banyak buku tentang sejarah masjid ini. Nilai budaya tercermin dari aturan berpakaian sopan dan syar'i — perempuan wajib mengenakan kerudung, laki-laki dilarang memakai celana pendek, dan bagi pengunjung non-Muslim disediakan jubah khusus. Keindahan ornamen masjid, mulai dari kubah, dinding, lantai, hingga payung yang menyerupai Masjid Nabawi di Madinah, senantiasa memikat pengunjung. Riset menunjukkan bahwa 82,70% pengunjung menyatakan Masjid Raya Baiturrahman sudah berperan baik sebagai wisata sejarah dan budaya di Kota Banda Aceh.</p>
+
+                <h3 class="font-playfair text-xl font-semibold mb-4" style="color: #2B2B2B;" data-id="Fakta Menarik" data-en="Interesting Facts">Fakta Menarik</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Usia Masjid" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="clock" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Usia Masjid" data-en="Mosque Age">Usia Masjid</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-2xl font-playfair">400+</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="tahun sejarah" data-en="years of history">tahun sejarah</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Jumlah Kubah" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="circle-dot" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Jumlah Kubah" data-en="Number of Domes">Jumlah Kubah</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-2xl font-playfair">7</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="kubah hitam megah" data-en="magnificent black domes">kubah hitam megah</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Kapasitas" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="users" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Kapasitas" data-en="Capacity">Kapasitas</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-2xl font-playfair">9.000+</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="jemaah" data-en="worshippers">jemaah</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Masjid Raya -->
+        <div class="section-timeline-divider reveal">
+            <i data-lucide="calendar" class="w-5 h-5" style="color: #D4A373;"></i>
+            <span class="font-playfair text-lg font-semibold" style="color: #2B2B2B;" data-id="Timeline Masjid Raya Baiturrahman" data-en="Timeline of Masjid Raya Baiturrahman">Timeline Masjid Raya Baiturrahman</span>
+        </div>
+        <div class="max-w-4xl mx-auto">
+            <div class="timeline-line relative">
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">1612</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Pembangunan Masjid" data-en="Mosque Construction">Pembangunan Masjid</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Sultan Iskandar Muda membangun Masjid Raya Baiturrahman sebagai pusat ibadah dan pendidikan Islam di Kesultanan Aceh." data-en="Sultan Iskandar Muda built Masjid Raya Baiturrahman as the center of worship and Islamic education in the Aceh Sultanate.">Sultan Iskandar Muda membangun Masjid Raya Baiturrahman sebagai pusat ibadah dan pendidikan Islam di Kesultanan Aceh.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">1873</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Masjid Dibakar" data-en="Mosque Burned">Masjid Dibakar</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Kolonial Belanda membakar Masjid Raya Baiturrahman saat meletusnya Perang Aceh." data-en="Dutch colonial forces burned Masjid Raya Baiturrahman during the outbreak of the Aceh War.">Kolonial Belanda membakar Masjid Raya Baiturrahman saat meletusnya Perang Aceh.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">1879</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Rekonstruksi Masjid" data-en="Mosque Reconstruction">Rekonstruksi Masjid</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Pemerintah Belanda membangun kembali Masjid Raya Baiturrahman sebagai kompensasi. Bangunan baru dengan satu kubah." data-en="The Dutch government rebuilt Masjid Raya Baiturrahman as compensation. New building with one dome.">Pemerintah Belanda membangun kembali Masjid Raya Baiturrahman sebagai kompensasi. Bangunan baru dengan satu kubah.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">1936</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Perluasan Masjid" data-en="Mosque Expansion">Perluasan Masjid</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Masjid diperluas dengan penambahan dua kubah samping, menjadikan total tiga kubah yang megah." data-en="The mosque was expanded with two side domes, making a total of three magnificent domes.">Masjid diperluas dengan penambahan dua kubah samping, menjadikan total tiga kubah yang megah.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">1957</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Renovasi Besar" data-en="Major Renovation">Renovasi Besar</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Renovasi besar-besaran menambahkan dua kubah lagi, menjadikan total lima kubah. Menara utama juga diperkuat." data-en="A massive renovation added two more domes, bringing the total to five domes. The main minaret was also strengthened.">Renovasi besar-besaran menambahkan dua kubah lagi, menjadikan total lima kubah. Menara utama juga diperkuat.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">1991</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Ketujuh Kubah" data-en="The Seventh Dome">Ketujuh Kubah</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Penambahan dua kubah terakhir melengkapi masjid dengan tujuh kubah yang kita lihat sekarang." data-en="The addition of the last two domes completed the mosque with the seven domes we see today.">Penambahan dua kubah terakhir melengkapi masjid dengan tujuh kubah yang kita lihat sekarang.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">2004</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Tsunami Aceh" data-en="Aceh Tsunami">Tsunami Aceh</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Tsunami dahsyat menghantam Aceh, namun Masjid Raya Baiturrahman tetap berdiri kokoh dan menjadi tempat pengungsian warga." data-en="A devastating tsunami struck Aceh, but Masjid Raya Baiturrahman remained standing firm and became a refuge for residents.">Tsunami dahsyat menghantam Aceh, namun Masjid Raya Baiturrahman tetap berdiri kokoh dan menjadi tempat pengungsian warga.</p></div></div></div>
+                <div class="reveal relative"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">2017</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Renovasi Terakhir" data-en="Latest Renovation">Renovasi Terakhir</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Renovasi besar yang selesai pada tahun ini memperbarui infrastruktur masjid, termasuk payung taman yang menyerupai Masjid Nabawi di Madinah." data-en="Major renovations completed this year updated the mosque's infrastructure, including garden umbrellas resembling the Prophet's Mosque in Madinah.">Renovasi besar yang selesai pada tahun ini memperbarui infrastruktur masjid, termasuk payung taman yang menyerupai Masjid Nabawi di Madinah.</p></div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== RUMOH ACEH ==================== -->
+<section id="rumoh" class="py-24 md:py-32 px-6" style="background: #FFF7EA;">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <div class="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-6" style="background: #E8F5F3;">
+                <i data-lucide="home" class="w-4 h-4" style="color: #006D6F;"></i>
+                <span class="text-xs font-medium" style="color: #006D6F;" data-id="Arsitektur Tradisional" data-en="Traditional Architecture">Arsitektur Tradisional</span>
+            </div>
+            <h2 class="font-playfair text-3xl md:text-5xl lg:text-6xl font-bold mb-6" style="color: #2B2B2B;" data-id="Rumoh Aceh" data-en="Rumoh Aceh">Rumoh Aceh</h2>
+            <div class="ornament-line max-w-xs mx-auto mb-6">
+                <i data-lucide="star" class="w-4 h-4" style="color: #D4A373;"></i>
+            </div>
+        </div>
+        <div class="flex flex-col lg:flex-row-reverse items-start gap-12 lg:gap-16">
+            <div class="reveal-right w-full lg:w-5/12">
+                <div class="img-hover img-shine rounded-3xl overflow-hidden border-2 shadow-xl" style="border-color: #E8D7B9;">
+                    <img src="https://z-cdn-media.chatglm.cn/files/ad8cd8d8-3bcc-4720-bf54-21919c284269.jpeg?auth_key=1879729844-dea898add1524346aeabf5253d7c76e9-0-7a5cc9bb06985b9480ff3c150862ce8f" alt="Rumoh Aceh" class="w-full h-auto block">
+                </div>
+                <p class="text-center text-xs mt-3 italic" style="color: #6B6B6B;" data-id="Rumoh Aceh — warisan arsitektur tradisional yang adaptif" data-en="Rumoh Aceh — adaptive traditional architectural heritage">Rumoh Aceh — warisan arsitektur tradisional yang adaptif</p>
+            </div>
+            <div class="reveal-left w-full lg:w-7/12">
+                <p class="text-lg leading-relaxed mb-6" style="color: #6B6B6B;" data-id="Rumoh Aceh adalah bangunan tradisional yang menjadi identitas daerah Aceh. Di Desa Rumpet, Kabupaten Aceh Besar, masih terdapat 9 unit Rumoh Aceh yang ditempati. Namun, seiring perkembangan teknologi dan kebutuhan penghuni, rumoh Aceh kini cenderung mengalami perubahan bentuk seperti pergantian material baru, perubahan tata letak ruang, dan penambahan ruang baru sesuai kebutuhan fungsional." data-en="Rumoh Aceh is a traditional building that serves as the identity of the Aceh region. In Rumpet Village, Aceh Besar Regency, there are still 9 units of Rumoh Aceh that are occupied. However, with technological advancements and residents' needs, Rumoh Aceh now tends to undergo shape changes such as the replacement of new materials, changes in spatial layout, and the addition of new rooms according to functional needs.">Rumoh Aceh adalah bangunan tradisional yang menjadi identitas daerah Aceh. Di Desa Rumpet, Kabupaten Aceh Besar, masih terdapat 9 unit Rumoh Aceh yang ditempati. Namun, seiring perkembangan teknologi dan kebutuhan penghuni, rumoh Aceh kini cenderung mengalami perubahan bentuk seperti pergantian material baru, perubahan tata letak ruang, dan penambahan ruang baru sesuai kebutuhan fungsional.</p>
+                <p class="text-lg leading-relaxed mb-6" style="color: #6B6B6B;" data-id="Tipologi Rumoh Aceh di Desa Rumpet diklasifikasikan sebagai Rumoh Santeut, yaitu jenis rumah panggung yang lebih pendek dari Rumoh Krong Bade dan memiliki elevasi lantai yang sama rata. Secara arsitektural, rumah ini memiliki atap pelana (tampong satu) memanjang ke samping, dinding papan kayu horizontal, dan tangga dengan jumlah anak tangga selalu ganjil (minimal 5 anak tangga). Orientasi bangunan umumnya menghadap Utara atau Selatan untuk menghindari terpaan angin kencang dari Barat dan Timur." data-en="The typology of Rumoh Aceh in Rumpet Village is classified as Rumoh Santeut, a type of stilt house that is shorter than Rumoh Krong Bade and has a flat floor elevation. Architecturally, this house has a gable roof (tampong satu) elongated sideways, horizontal wooden plank walls, and stairs with an always odd number of steps (minimum 5 steps). The building orientation generally faces North or South to avoid strong winds from the West and East.">Tipologi Rumoh Aceh di Desa Rumpet diklasifikasikan sebagai Rumoh Santeut, yaitu jenis rumah panggung yang lebih pendek dari Rumoh Krong Bade dan memiliki elevasi lantai yang sama rata. Secara arsitektural, rumah ini memiliki atap pelana (tampong satu) memanjang ke samping, dinding papan kayu horizontal, dan tangga dengan jumlah anak tangga selalu ganjil (minimal 5 anak tangga). Orientasi bangunan umumnya menghadap Utara atau Selatan untuk menghindari terpaan angin kencang dari Barat dan Timur.</p>
+                <p class="text-lg leading-relaxed mb-8" style="color: #6B6B6B;" data-id="Keistimewaan Rumoh Aceh terletak pada konstruksinya yang tahan gempa. Menggunakan sistem knock down, tiang-tiang (tameh) diikat, dipahat, dan dipasang saling berhubungan melalui penyangga kayu yang disebut rok dan toi. Sistem ini membuat bangunan hanya berayun dan kembali ke bentuk semula saat terjadi gempa, membuktikan kearifan lokal dalam mitigasi bencana alam." data-en="The excellence of Rumoh Aceh lies in its earthquake-resistant construction. Using a knock-down system, the pillars (tameh) are tied, carved, and installed interconnectedly through wooden supports called rok and toi. This system makes the building only swing and return to its original shape during an earthquake, proving local wisdom in natural disaster mitigation.">Keistimewaan Rumoh Aceh terletak pada konstruksinya yang tahan gempa. Menggunakan sistem knock down, tiang-tiang (tameh) diikat, dipahat, dan dipasang saling berhubungan melalui penyangga kayu yang disebut rok dan toi. Sistem ini membuat bangunan hanya berayun dan kembali ke bentuk semula saat terjadi gempa, membuktikan kearifan lokal dalam mitigasi bencana alam.</p>
+                
+                <h3 class="font-playfair text-xl font-semibold mb-4" style="color: #2B2B2B;" data-id="Fakta Menarik" data-en="Interesting Facts">Fakta Menarik</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Tipe Rumoh" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="layout-grid" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Tipe Rumoh" data-en="House Type">Tipe Rumoh</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-xl font-playfair" data-id="Santeut" data-en="Santeut">Santeut</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="Lebih pendek dari Krong Bade" data-en="Shorter than Krong Bade">Lebih pendek dari Krong Bade</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Orientasi" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="compass" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Orientasi" data-en="Orientation">Orientasi</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-2xl font-playfair" data-id="U-S" data-en="N-S">U-S</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="Menghindari angin kencang" data-en="Avoids strong winds">Menghindari angin kencang</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Konstruksi" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="hammer" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Konstruksi" data-en="Construction">Konstruksi</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-lg font-playfair" data-id="Knock Down" data-en="Knock Down">Knock Down</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="Tahan gempa & berayun" data-en="Earthquake resistant & swings">Tahan gempa & berayun</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Rumoh Aceh -->
+        <div class="section-timeline-divider reveal">
+            <i data-lucide="calendar" class="w-5 h-5" style="color: #D4A373;"></i>
+            <span class="font-playfair text-lg font-semibold" style="color: #2B2B2B;" data-id="Timeline Evolusi Rumoh Aceh" data-en="Timeline of Rumoh Aceh Evolution">Timeline Evolusi Rumoh Aceh</span>
+        </div>
+        <div class="max-w-4xl mx-auto">
+            <div class="timeline-line relative">
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;" data-id="Konsep Awal" data-en="Initial Concept">Konsep Awal</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Sistem Knock Down" data-en="Knock Down System">Sistem Knock Down</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Masyarakat Aceh membangun hunian tradisional dengan konstruksi diikat, dipahat, dan dipasang (knock down). Tiang dihubungkan oleh penyangga rok dan toi agar kokoh dan tahan gempa." data-en="The Acehnese built traditional houses using a tied, carved, and fitted (knock-down) construction. Pillars are connected by rok and toi supports to be sturdy and earthquake-resistant.">Masyarakat Aceh membangun hunian tradisional dengan konstruksi diikat, dipahat, dan dipasang (knock down). Tiang dihubungkan oleh penyangga rok dan toi agar kokoh dan tahan gempa.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;" data-id="Penentuan Orientasi" data-en="Determining Orientation">Penentuan Orientasi</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Menghadap Utara-Selatan" data-en="North-South Orientation">Menghadap Utara-Selatan</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Berdasarkan kearifan lokal, rumah diarahkan menghadap Utara dan Selatan untuk menghindari kerusakan akibat angin kencang yang bertiup dari arah Barat dan Timur." data-en="Based on local wisdom, houses are oriented to face North and South to avoid damage from strong winds blowing from the West and East.">Berdasarkan kearifan lokal, rumah diarahkan menghadap Utara dan Selatan untuk menghindari kerusakan akibat angin kencang yang bertiup dari arah Barat dan Timur.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;" data-id="Tipologi" data-en="Typology">Tipologi</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Rumoh Santeut" data-en="Rumoh Santeut">Rumoh Santeut</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Berkembang variasi rumoh panggung yang lebih pendek dari Rumoh Krong Bade dengan elevasi lantai yang sama rata, dikenal sebagai Rumoh Santeut untuk kalangan tertentu." data-en="A variation of the stilt house developed that is shorter than Rumoh Krong Bade with a flat floor elevation, known as Rumoh Santeut for certain groups.">Berkembang variasi rumoh panggung yang lebih pendek dari Rumoh Krong Bade dengan elevasi lantai yang sama rata, dikenal sebagai Rumoh Santeut untuk kalangan tertentu.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;" data-id="Perubahan Material" data-en="Material Changes">Perubahan Material</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Modernisasi Elemen" data-en="Element Modernization">Modernisasi Elemen</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Seiring waktu, terjadi pergantian material—seperti penggunaan seng untuk atap dan papan kayu olahan—menggantikan material alami seperti daun rumbia dan ijuk." data-en="Over time, material replacements occurred—such as the use of corrugated tin for roofs and processed wooden boards—replacing natural materials like rumbia leaves and ijuk.">Seiring waktu, terjadi pergantian material—seperti penggunaan seng untuk atap dan papan kayu olahan—menggantikan material alami seperti daun rumbia dan ijuk.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;" data-id="Adaptasi Ruang" data-en="Spatial Adaptation">Adaptasi Ruang</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Penambahan & Perluasan" data-en="Additions & Expansion">Penambahan & Perluasan</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Penghuni menambahkan ruang baru dan mengubah tata letak ruang sesuai kebutuhan fungsional, menyebabkan perluasan area bangunan dari ukuran aslinya." data-en="Residents added new rooms and changed the spatial layout according to functional needs, causing the building area to expand from its original size.">Penghuni menambahkan ruang baru dan mengubah tata letak ruang sesuai kebutuhan fungsional, menyebabkan perluasan area bangunan dari ukuran aslinya.</p></div></div></div>
+                <div class="reveal relative"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;" data-id="Kondisi Kini" data-en="Present Condition">Kondisi Kini</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Bukti Kearifan Lokal" data-en="Proof of Local Wisdom">Bukti Kearifan Lokal</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Hanya tersisa di beberapa lokasi seperti Desa Rumpet (9 unit), Rumoh Aceh tetap berdiri kokoh sebagai bukti kearifan lokal arsitektur Aceh yang tangguh terhadap gempa." data-en="Remaining only in a few locations like Rumpet Village (9 units), Rumoh Aceh still stands firm as proof of local architectural wisdom that is resilient to earthquakes.">Hanya tersisa di beberapa lokasi seperti Desa Rumpet (9 unit), Rumoh Aceh tetap berdiri kokoh sebagai bukti kearifan lokal arsitektur Aceh yang tangguh terhadap gempa.</p></div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== TUGU SIMPANG LIMA ==================== -->
+<section id="tugu" class="py-24 md:py-32 px-6" style="background: #F4E1C1;">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <div class="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-6" style="background: #E8F5F3;">
+                <i data-lucide="landmark" class="w-4 h-4" style="color: #006D6F;"></i>
+                <span class="text-xs font-medium" style="color: #006D6F;" data-id="Markah Bersejarah" data-en="Historic Landmark">Markah Bersejarah</span>
+            </div>
+            <h2 class="font-playfair text-3xl md:text-5xl lg:text-6xl font-bold mb-6" style="color: #2B2B2B;" data-id="Tugu Simpang Lima" data-en="Tugu Simpang Lima">Tugu Simpang Lima</h2>
+            <div class="ornament-line max-w-xs mx-auto mb-6">
+                <i data-lucide="star" class="w-4 h-4" style="color: #D4A373;"></i>
+            </div>
+        </div>
+        <div class="flex flex-col lg:flex-row items-start gap-12 lg:gap-16">
+            <div class="reveal-left w-full lg:w-5/12">
+                <div class="img-hover img-shine rounded-3xl overflow-hidden border-2 shadow-xl" style="border-color: #E8D7B9;">
+                    <img src="https://z-cdn-media.chatglm.cn/files/3e56d3b1-df2b-4e43-adb3-5bbc6929562e.jpeg?auth_key=1879729844-3cc48b760454429e845e461cf6d91bcf-0-4f990c20574b7d17c1dd72458429e169" alt="Tugu Simpang Lima" class="w-full h-auto block">
+                </div>
+                <p class="text-center text-xs mt-3 italic" style="color: #6B6B6B;" data-id="Tugu Simpang Lima — markah bersejarah di Serambi Mekkah" data-en="Tugu Simpang Lima — historic landmark in the Veranda of Mecca">Tugu Simpang Lima — markah bersejarah di Serambi Mekkah</p>
+            </div>
+            <div class="reveal-right w-full lg:w-7/12">
+                <p class="text-lg leading-relaxed mb-6" style="color: #6B6B6B;" data-id="Tugu Simpang Lima adalah markah tanah ikonik Banda Aceh yang terletak di persimpangan lima jalan protokol: Jl. Sri Ratu Safiatuddin, Jl. Panglima Polem, Jl. T. Nyak Arief, Jl. Angkasa, dan Jl. Pante Pirak. Letaknya sangat strategis, berjarak sekitar 900 meter dari Masjid Raya Baiturrahman, dan mudah diakses baik dengan kendaraan maupun berjalan kaki." data-en="Tugu Simpang Lima is an iconic landmark of Banda Aceh located at the intersection of five protocol roads: Jl. Sri Ratu Safiatuddin, Jl. Panglima Polem, Jl. T. Nyak Arief, Jl. Angkasa, and Jl. Pante Pirak. Its strategic location is about 900 meters from Masjid Raya Baiturrahman, easily accessible by vehicle or on foot.">Tugu Simpang Lima adalah markah tanah ikonik Banda Aceh yang terletak di persimpangan lima jalan protokol: Jl. Sri Ratu Safiatuddin, Jl. Panglima Polem, Jl. T. Nyak Arief, Jl. Angkasa, dan Jl. Pante Pirak. Letaknya sangat strategis, berjarak sekitar 900 meter dari Masjid Raya Baiturrahman, dan mudah diakses baik dengan kendaraan maupun berjalan kaki.</p>
+                <p class="text-lg leading-relaxed mb-6" style="color: #6B6B6B;" data-id="Didirikan pertama kali pada tahun 1994, tugu ini menjadi saksi bisu berbagai peristiwa penting, termasuk bencana tsunami 2004 dan berbagai aksi unjuk rasa masyarakat. Tugu yang ada saat ini merupakan hasil renovasi oleh Pemerintah Kota Banda Aceh bersama Bank Bukopin pada tahun 2016, dan diresmikan kembali pada 14 Mei 2017. Desainnya yang unik dirancang oleh arsitek Universitas Syiah Kuala, menggabungkan nilai estetika dan fungsional." data-en="First established in 1994, the monument has been a silent witness to important events, including the 2004 tsunami and various public protests. The current monument is the result of a renovation by the Banda Aceh City Government and Bank Bukopin in 2016, and was re-inaugurated on May 14, 2017. Its unique design was created by an architect from Syiah Kuala University, combining aesthetic and functional values.">Didirikan pertama kali pada tahun 1994, tugu ini menjadi saksi bisu berbagai peristiwa penting, termasuk bencana tsunami 2004 dan berbagai aksi unjuk rasa masyarakat. Tugu yang ada saat ini merupakan hasil renovasi oleh Pemerintah Kota Banda Aceh bersama Bank Bukopin pada tahun 2016, dan diresmikan kembali pada 14 Mei 2017. Desainnya yang unik dirancang oleh arsitek Universitas Syiah Kuala, menggabungkan nilai estetika dan fungsional.</p>
+                <p class="text-lg leading-relaxed mb-8" style="color: #6B6B6B;" data-id="Tugu ini sarat makna filosofis. Pilar utamanya yang menjulang setinggi 14 meter mengacu pada Rukun Islam yang berjumlah lima, mencerminkan prinsip Serambi Mekkah: habluminannas (kaki tugu yang tak berujung jika dilihat dari atas) dan habluminallah (bentuk yang mengerucut ke atas). Konsep desainnya juga mengadopsi identitas hari jadi Kota Banda Aceh, 22 April, melalui 22 lampu taman dan 4 tingkatan tugu. Ditambah dengan konsep urban oase berupa taman dan air mancur, tugu ini menjadi ruang publik yang asri dan ramai, terutama di malam hari." data-en="The monument is rich in philosophical meaning. Its soaring main pillars, reaching 14 meters high, refer to the Five Pillars of Islam, reflecting the principles of the Veranda of Mecca: habluminannas (the endless transforming base when viewed from above) and habluminallah (the tapering shape pointing upwards). The design concept also adopts the identity of Banda Aceh's anniversary, April 22, through 22 garden lights and 4 monument tiers. Enhanced with an urban oasis concept featuring a park and fountain, it is a lush and bustling public space, especially at night.">Tugu ini sarat makna filosofis. Pilar utamanya yang menjulang setinggi 14 meter mengacu pada Rukun Islam yang berjumlah lima, mencerminkan prinsip Serambi Mekkah: habluminannas (kaki tugu yang tak berujung jika dilihat dari atas) dan habluminallah (bentuk yang mengerucut ke atas). Konsep desainnya juga mengadopsi identitas hari jadi Kota Banda Aceh, 22 April, melalui 22 lampu taman dan 4 tingkatan tugu. Ditambah dengan konsep urban oase berupa taman dan air mancur, tugu ini menjadi ruang publik yang asri dan ramai, terutama di malam hari.</p>
+                
+                <h3 class="font-playfair text-xl font-semibold mb-4" style="color: #2B2B2B;" data-id="Fakta Menarik" data-en="Interesting Facts">Fakta Menarik</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Rukun Islam" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="flame" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Filosofi Pilar" data-en="Pillar Philosophy">Filosofi Pilar</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-2xl font-playfair">5</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="Rukun Islam" data-en="Pillars of Islam">Rukun Islam</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Tinggi Tugu" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="move-vertical" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Tinggi Tugu" data-en="Monument Height">Tinggi Tugu</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-2xl font-playfair">14 m</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="menjulang ke atas" data-en="soaring upwards">menjulang ke atas</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fact-card h-40" tabindex="0" role="button" aria-label="Ketuk untuk lihat Hari Jadi" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}">
+                        <div class="fact-card-inner">
+                            <div class="fact-card-front bg-cream border-2" style="border-color:#E8D7B9;">
+                                <i data-lucide="calendar-days" class="w-8 h-8 mb-2" style="color:#006D6F;"></i>
+                                <p class="text-sm font-medium text-center" style="color:#2B2B2B;" data-id="Hari Jadi Kota" data-en="City Anniversary">Hari Jadi Kota</p>
+                                <p class="text-xs mt-1" style="color:#6B6B6B;" data-id="Ketuk untuk lihat" data-en="Tap to reveal">Ketuk untuk lihat</p>
+                            </div>
+                            <div class="fact-card-back" style="background:#006D6F;">
+                                <p class="text-white font-bold text-lg font-playfair">22 Apr</p>
+                                <p class="text-white/70 text-sm mt-1" data-id="22 lampu & 4 tingkat" data-en="22 lights & 4 tiers">22 lampu & 4 tingkat</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Tugu Simpang Lima -->
+        <div class="section-timeline-divider reveal">
+            <i data-lucide="calendar" class="w-5 h-5" style="color: #D4A373;"></i>
+            <span class="font-playfair text-lg font-semibold" style="color: #2B2B2B;" data-id="Timeline Tugu Simpang Lima" data-en="Timeline of Tugu Simpang Lima">Timeline Tugu Simpang Lima</span>
+        </div>
+        <div class="max-w-4xl mx-auto">
+            <div class="timeline-line relative">
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">1994</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Pembangunan Awal" data-en="Initial Construction">Pembangunan Awal</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Tugu Simpang Lima pertama kali didirikan di persimpangan lima jalan protokol Banda Aceh dengan desain tugu pada umumnya." data-en="Tugu Simpang Lima was first established at the intersection of five protocol roads in Banda Aceh with a common monument design.">Tugu Simpang Lima pertama kali didirikan di persimpangan lima jalan protokol Banda Aceh dengan desain tugu pada umumnya.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">2004</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Saksi Tsunami" data-en="Tsunami Witness">Saksi Tsunami</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Tugu ini menjadi saksi sejarah saat bencana tsunami dahsyat menghantam Banda Aceh pada 26 Desember." data-en="The monument became a witness to history when a devastating tsunami struck Banda Aceh on December 26.">Tugu ini menjadi saksi sejarah saat bencana tsunami dahsyat menghantam Banda Aceh pada 26 Desember.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">2016</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Renovasi Besar" data-en="Major Renovation">Renovasi Besar</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Pemerintah Kota Banda Aceh bersama Bank Bukopin melakukan renovasi besar, menyulap tugu menjadi lebih kokoh, megah, dan penuh makna filosofis oleh arsitek Unsyiah." data-en="The Banda Aceh City Government and Bank Bukopin carried out a major renovation, transforming the monument into a sturdier, grander, and philosophically meaningful structure designed by a Unsyiah architect.">Pemerintah Kota Banda Aceh bersama Bank Bukopin melakukan renovasi besar, menyulap tugu menjadi lebih kokoh, megah, dan penuh makna filosofis oleh arsitek Unsyiah.</p></div></div></div>
+                <div class="reveal relative mb-12 md:mb-16"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;">2017</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Peresmian Kembali" data-en="Re-inauguration">Peresmian Kembali</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Tugu yang baru diresmikan pada 14 Mei 2017, menampilkan desain 5 pilar Rukun Islam setinggi 14 meter serta konsep urban oase." data-en="The new monument was inaugurated on May 14, 2017, featuring a design of 5 Pillars of Islam 14 meters high and an urban oasis concept.">Tugu yang baru diresmikan pada 14 Mei 2017, menampilkan desain 5 pilar Rukun Islam setinggi 14 meter serta konsep urban oase.</p></div></div></div>
+                <div class="reveal relative"><div class="timeline-dot" style="top:24px;"></div><div class="md:flex items-center"><div class="md:w-1/2 md:pr-12 md:text-right mb-4 md:mb-0 ml-12 md:ml-0"><span class="inline-block font-playfair text-2xl font-bold" style="color:#006D6F;" data-id="Sekarang" data-en="Present">Sekarang</span><h3 class="font-playfair text-lg font-semibold mt-1" style="color:#2B2B2B;" data-id="Ruang Publik Ikonik" data-en="Iconic Public Space">Ruang Publik Ikonik</h3></div><div class="md:w-1/2 md:pl-12 ml-12 md:ml-0"><p class="text-sm leading-relaxed" style="color:#6B6B6B;" data-id="Tugu Simpang Lima kini menjadi landmark kota yang ramai, kawasan urban oase dengan taman dan air mancur, serta destinasi wisata malah yang populer." data-en="Tugu Simpang Lima is now a bustling city landmark, an urban oasis area with parks and fountains, and a popular night tourism destination.">Tugu Simpang Lima kini menjadi landmark kota yang ramai, kawasan urban oase dengan taman dan air mancur, serta destinasi wisata malah yang populer.</p></div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== KUIS ==================== -->
+<section id="kuis" class="py-24 md:py-32 px-6" style="background: linear-gradient(135deg, #006D6F 0%, #004D4F 40%, #2A9D8F 70%, #006D6F 100%);">
+    <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-6 border border-white/10">
+                <i data-lucide="brain" class="w-4 h-4 text-gold"></i>
+                <span class="text-white/70 text-xs font-medium" data-id="Uji Pengetahuanmu" data-en="Test Your Knowledge">Uji Pengetahuanmu</span>
+            </div>
+            <h2 class="font-playfair text-3xl md:text-5xl lg:text-6xl font-bold mb-6 text-white" data-id="Kuis Budaya Aceh" data-en="Aceh Culture Quiz">Kuis Budaya Aceh</h2>
+            <div class="ornament-line max-w-xs mx-auto">
+                <i data-lucide="star" class="w-4 h-4 text-gold"></i>
+            </div>
+        </div>
+        
+        <div id="quiz-container" class="reveal">
+            <div class="mb-8">
+                <div class="flex justify-between text-xs text-white/40 mb-2">
+                    <span data-id="Progres Kuis" data-en="Quiz Progress">Progres Kuis</span>
+                    <span id="quiz-progress-text">0/5</span>
+                </div>
+                <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, #D4A373, #2A9D8F);"></div>
+                </div>
+            </div>
+
+            <div class="quiz-question mb-8" data-question="1">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/10">
+                    <div class="flex items-center gap-3 mb-4"><span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold text-white text-sm font-bold">1</span><span class="text-white/50 text-sm" data-id="dari 5 pertanyaan" data-en="of 5 questions">dari 5 pertanyaan</span></div>
+                    <h3 class="font-playfair text-xl md:text-2xl font-semibold text-white mb-6" data-id="Siapakah yang membangun Masjid Raya Baiturrahman?" data-en="Who built Masjid Raya Baiturrahman?">Siapakah yang membangun Masjid Raya Baiturrahman?</h3>
+                    <div class="grid gap-3">
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="Sultan Iskandar Thani" data-en="Sultan Iskandar Thani">Sultan Iskandar Thani</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="Sultan Iskandar Muda" data-en="Sultan Iskandar Muda">Sultan Iskandar Muda</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="Sultan Ali Mughayat Syah" data-en="Sultan Ali Mughayat Syah">Sultan Ali Mughayat Syah</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="Sultan Malikussaleh" data-en="Sultan Malikussaleh">Sultan Malikussaleh</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="quiz-question mb-8" data-question="2">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/10">
+                    <div class="flex items-center gap-3 mb-4"><span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold text-white text-sm font-bold">2</span><span class="text-white/50 text-sm" data-id="dari 5 pertanyaan" data-en="of 5 questions">dari 5 pertanyaan</span></div>
+                    <h3 class="font-playfair text-xl md:text-2xl font-semibold text-white mb-6" data-id="Berapa jumlah kubah Masjid Raya Baiturrahman saat ini?" data-en="How many domes does Masjid Raya Baiturrahman have now?">Berapa jumlah kubah Masjid Raya Baiturrahman saat ini?</h3>
+                    <div class="grid gap-3">
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;">5</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;">6</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;">7</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;">9</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="quiz-question mb-8" data-question="3">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/10">
+                    <div class="flex items-center gap-3 mb-4"><span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold text-white text-sm font-bold">3</span><span class="text-white/50 text-sm" data-id="dari 5 pertanyaan" data-en="of 5 questions">dari 5 pertanyaan</span></div>
+                    <h3 class="font-playfair text-xl md:text-2xl font-semibold text-white mb-6" data-id="Apa nama serambi depan pada Rumoh Aceh?" data-en="What is the front porch of Rumoh Aceh called?">Apa nama serambi depan pada Rumoh Aceh?</h3>
+                    <div class="grid gap-3">
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="Seuramoe Keu" data-en="Seuramoe Keu">Seuramoe Keu</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="Seuramoe Likot" data-en="Seuramoe Likot">Seuramoe Likot</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="Tungai" data-en="Tungai">Tungai</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="Rambat" data-en="Rambat">Rambat</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="quiz-question mb-8" data-question="4">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/10">
+                    <div class="flex items-center gap-3 mb-4"><span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold text-white text-sm font-bold">4</span><span class="text-white/50 text-sm" data-id="dari 5 pertanyaan" data-en="of 5 questions">dari 5 pertanyaan</span></div>
+                    <h3 class="font-playfair text-xl md:text-2xl font-semibold text-white mb-6" data-id="Pilar utama Tugu Simpang Lima mengacu pada apa?" data-en="What do the main pillars of Tugu Simpang Lima refer to?">Pilar utama Tugu Simpang Lima mengacu pada apa?</h3>
+                    <div class="grid gap-3">
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="5 Rukun Islam" data-en="5 Pillars of Islam">5 Rukun Islam</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="5 Jalan Protokol" data-en="5 Protocol Roads">5 Jalan Protokol</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="5 Suku di Aceh" data-en="5 Tribes in Aceh">5 Suku di Aceh</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="5 Pahlawan Aceh" data-en="5 Acehnese Heroes">5 Pahlawan Aceh</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="quiz-question mb-8" data-question="5">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-white/10">
+                    <div class="flex items-center gap-3 mb-4"><span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold text-white text-sm font-bold">5</span><span class="text-white/50 text-sm" data-id="dari 5 pertanyaan" data-en="of 5 questions">dari 5 pertanyaan</span></div>
+                    <h3 class="font-playfair text-xl md:text-2xl font-semibold text-white mb-6" data-id="Kapan Tugu Simpang Lima yang baru diresmikan?" data-en="When was the new Tugu Simpang Lima inaugurated?">Kapan Tugu Simpang Lima yang baru diresmikan?</h3>
+                    <div class="grid gap-3">
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="14 Maret 2016" data-en="March 14, 2016">14 Maret 2016</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="14 Mei 2017" data-en="May 14, 2017">14 Mei 2017</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="22 April 2017" data-en="April 22, 2017">22 April 2017</span></div>
+                        <div class="quiz-option rounded-xl px-5 py-4" onclick="checkAnswer(this)"><span style="color:#2B2B2B;" data-id="26 Desember 2004" data-en="December 26, 2004">26 Desember 2004</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="quiz-score" class="hidden text-center">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 md:p-12 border border-white/10">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-full flex items-center justify-center" style="background:#D4A373;"><i data-lucide="trophy" class="w-10 h-10 text-white"></i></div>
+                    <h3 class="font-playfair text-3xl md:text-4xl font-bold text-white mb-2" data-id="Kuis Selesai!" data-en="Quiz Complete!">Kuis Selesai!</h3>
+                    <p class="text-white/60 mb-6" data-id="Skor kamu" data-en="Your score">Skor kamu</p>
+                    <p class="font-playfair text-5xl md:text-6xl font-bold gradient-text mb-6" id="score-number">0/5</p>
+                    <p class="text-white/50 mb-8" id="score-message"></p>
+                    <button onclick="resetQuiz()" class="btn-glow inline-flex items-center gap-2 bg-gold text-white px-8 py-4 rounded-full font-medium"><i data-lucide="rotate-ccw" class="w-5 h-5"></i><span data-id="Coba Lagi" data-en="Try Again">Coba Lagi</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="py-16 px-6" style="background: #004D4F;">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-12">
+            <div class="sparkle-container footer-sparkle inline-block mb-4">
+                <span class="font-playfair font-bold text-3xl luxury-text-footer">Kutaradja Vista</span>
+                <div class="sparkle sparkle-1"></div>
+                <div class="sparkle sparkle-2"></div>
+                <div class="sparkle sparkle-3"></div>
+                <div class="sparkle sparkle-4"></div>
+                <div class="sparkle sparkle-5"></div>
+            </div>
+            <p class="text-white/40 max-w-md mx-auto text-sm leading-relaxed" data-id="Menjelajahi warisan budaya dan sejarah Aceh melalui tiga ikon bersejarah yang mendefinisikan identitas Tanah Rencong." data-en="Exploring the cultural heritage and history of Aceh through three historic landmarks that define the identity of the Land of Rencong.">Menjelajahi warisan budaya dan sejarah Aceh melalui tiga ikon bersejarah yang mendefinisikan identitas Tanah Rencong.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <div class="text-center md:text-left">
+                <h4 class="font-playfair font-semibold text-white mb-4" data-id="Ikon Budaya" data-en="Cultural Icons">Ikon Budaya</h4>
+                <ul class="space-y-2">
+                    <li><a href="#masjid" class="text-white/40 hover:text-gold transition-colors text-sm" data-id="Masjid Raya Baiturrahman" data-en="Masjid Raya Baiturrahman">Masjid Raya Baiturrahman</a></li>
+                    <li><a href="#rumoh" class="text-white/40 hover:text-gold transition-colors text-sm" data-id="Rumoh Aceh" data-en="Rumoh Aceh">Rumoh Aceh</a></li>
+                    <li><a href="#tugu" class="text-white/40 hover:text-gold transition-colors text-sm" data-id="Tugu Simpang Lima" data-en="Tugu Simpang Lima">Tugu Simpang Lima</a></li>
+                </ul>
+            </div>
+            <div class="text-center md:text-left">
+                <h4 class="font-playfair font-semibold text-white mb-4" data-id="Jelajahi" data-en="Explore">Jelajahi</h4>
+                <ul class="space-y-2">
+                    <li><a href="#kuis" class="text-white/40 hover:text-gold transition-colors text-sm" data-id="Kuis Budaya" data-en="Culture Quiz">Kuis Budaya</a></li>
+                </ul>
+            </div>
+            <div class="text-center md:text-left">
+                <h4 class="font-playfair font-semibold text-white mb-4" data-id="Sumber" data-en="Sources">Sumber</h4>
+                <ul class="space-y-2">
+                    <li><span class="text-white/40 text-sm">Mahfudhah, N. &amp; Taher, A. (2022). Masjid Raya Baiturrahman Sebagai Wisata Sejarah dan Budaya di Kota Banda Aceh. <em>Jurnal Pendidikan Geosfer</em>, VII(1), 54–62.</span></li>
+                    <li><span class="text-white/40 text-sm">Yulia, R. &amp; El Faridy, Z. F. (2025). Kajian Bentuk Rumoh Aceh Di Desa Rumpet. <em>Bayt ElHikmah: Journal of Islamic Architecture and Locality</em>, 3(1), 72–91.</span></li>
+                    <li><span class="text-white/40 text-sm">Noverma, D. (2023). Tugu Simpang Lima Banda Aceh, Markah Bersejarah di Serambi Mekkah. <em>GNFI (Good News From Indonesia)</em>.</span></li>
+                    <li><span class="text-white/40 text-sm" data-id="Dinas Kebudayaan Aceh" data-en="Aceh Department of Culture">Dinas Kebudayaan Aceh</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-white/10 pt-8 text-center">
+            <p class="text-white/30 text-xs mb-3">© 2026 KUTARADJA VISTA. Dibuat dengan ❤️ untuk warisan budaya Aceh.</p>
+            <p class="font-playfair text-sm font-semibold tracking-widest footer-tagline">WARISAN BUDAYA ACEH DARI KITA UNTUK SEMUA</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+    window.addEventListener('load', () => { setTimeout(() => { document.getElementById('loader').classList.add('hidden'); }, 1200); });
+    lucide.createIcons();
+    
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+    
+    let currentLang = 'id';
+    function setLang(lang) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('btn-' + lang).classList.add('active');
+        document.querySelectorAll('[data-id][data-en]').forEach(el => {
+            el.textContent = el.getAttribute('data-' + lang);
+        });
+        
+        if (answeredQuestions.size === 5) {
+            const m = document.getElementById('score-message');
+            if (quizScore === 5) m.textContent = lang === 'id' ? 'Luar biasa! Kamu menguasai sejarah Aceh! 🏆' : 'Amazing! You have mastered Aceh history! 🏆';
+            else if (quizScore >= 3) m.textContent = lang === 'id' ? 'Bagus! Pengetahuanmu cukup baik! 👏' : 'Good! Your knowledge is quite solid! 👏';
+            else m.textContent = lang === 'id' ? 'Ayo pelajari lagi sejarah Aceh! 📖' : 'Keep learning about Aceh history! 📖';
+        }
+    }
+    
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+    
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('nav a[href^="#"]');
+    const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.remove('!text-gold');
+                    if (link.getAttribute('href') === '#' + id) {
+                        link.classList.add('!text-gold');
+                    }
+                });
+            }
+        });
+    }, { threshold: 0.3 });
+    sections.forEach(section => navObserver.observe(section));
+    
+    function createParticles() {
+        const container = document.getElementById('particles');
+        const isMobile = window.innerWidth < 768;
+        const count = isMobile ? 12 : 30;
+        const colors = ['#D4A373', '#F5DCA8', '#FFFFFF', '#2A9D8F'];
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 4 + 2;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.bottom = '-10px';
+            p.style.background = colors[Math.floor(Math.random() * colors.length)];
+            p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+            p.style.animationDelay = (Math.random() * 10) + 's';
+            p.style.opacity = Math.random() * 0.5 + 0.2;
+            container.appendChild(p);
+        }
+    }
+    createParticles();
+    
+    const quizAnswers = { 1: 1, 2: 2, 3: 0, 4: 0, 5: 1 };
+    let quizScore = 0;
+    let answeredQuestions = new Set();
+    
+    function checkAnswer(option) {
+        const questionEl = option.closest('.quiz-question');
+        const questionNum = parseInt(questionEl.getAttribute('data-question'));
+        if (answeredQuestions.has(questionNum)) return;
+        answeredQuestions.add(questionNum);
+        
+        const allOptions = questionEl.querySelectorAll('.quiz-option');
+        allOptions.forEach(opt => opt.classList.add('selected'));
+        
+        const clickedIndex = Array.from(allOptions).indexOf(option);
+        const isCorrect = clickedIndex === quizAnswers[questionNum];
+        
+        if (isCorrect) {
+            option.classList.add('correct');
+            quizScore++;
+            showToast(currentLang === 'id' ? '✅ Jawaban benar!' : '✅ Correct!');
+        } else {
+            option.classList.add('wrong');
+            allOptions[quizAnswers[questionNum]].classList.add('correct');
+            showToast(currentLang === 'id' ? '❌ Jawaban salah!' : '❌ Wrong!');
+        }
+        
+        updateQuizProgress();
+        
+        if (answeredQuestions.size === 5) setTimeout(showScore, 1200);
+    }
+    
+    function updateQuizProgress() {
+        const answered = answeredQuestions.size;
+        const progressText = document.getElementById('quiz-progress-text');
+        const progressBar = document.getElementById('quiz-progress-bar');
+        if (progressText) progressText.textContent = answered + '/5';
+        if (progressBar) progressBar.style.width = (answered / 5 * 100) + '%';
+    }
+    
+    function showScore() {
+        document.getElementById('quiz-score').classList.remove('hidden');
+        document.getElementById('score-number').textContent = quizScore + '/5';
+        const m = document.getElementById('score-message');
+        if (quizScore === 5) m.textContent = currentLang === 'id' ? 'Luar biasa! Kamu menguasai sejarah Aceh! 🏆' : 'Amazing! You have mastered Aceh history! 🏆';
+        else if (quizScore >= 3) m.textContent = currentLang === 'id' ? 'Bagus! Pengetahuanmu cukup baik! 👏' : 'Good! Your knowledge is quite solid! 👏';
+        else m.textContent = currentLang === 'id' ? 'Ayo pelajari lagi sejarah Aceh! 📖' : 'Keep learning about Aceh history! 📖';
+        lucide.createIcons();
+    }
+    
+    function resetQuiz() {
+        quizScore = 0;
+        answeredQuestions.clear();
+        document.getElementById('quiz-score').classList.add('hidden');
+        document.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('correct', 'wrong', 'selected'));
+        updateQuizProgress();
+    }
+    
+    window.addEventListener('scroll', () => {
+        const nav = document.querySelector('nav');
+        nav.style.boxShadow = window.scrollY > 50 ? '0 4px 30px rgba(0,0,0,0.15)' : 'none';
+    });
+</script>
+</body>
+</html>
